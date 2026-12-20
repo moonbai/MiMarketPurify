@@ -155,6 +155,12 @@
     <string name="feat_home_page_dialog_summary">Block the promotion dialog shown on entering home</string>
     <string name="feat_install_recommend">Post-Install Recommendations</string>
     <string name="feat_install_recommend_summary">Block the &quot;You may also like&quot; popup after install</string>
+    <string name="feat_reverse_ad">Silent Wake-up Ads</string>
+    <string name="feat_reverse_ad_summary">Block the new ReverseAd scheduling, wake-up service and landing pages</string>
+    <string name="feat_active_pop">Active Pop Promotions</string>
+    <string name="feat_active_pop_summary">Block the app-recommendation popup on exit/active</string>
+    <string name="feat_touch_ball">Touch-Entry Floating Ball</string>
+    <string name="feat_touch_ball_summary">Hide the cloud-delivered floating ball on the bottom bar</string>
     <string name="feat_mine_recommend">App Recommendations</string>
     <string name="feat_mine_recommend_summary">Hide the top recommendation card and bottom promo list</string>
     <string name="feat_mine_official_tab">App Management Entry</string>

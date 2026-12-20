@@ -134,6 +134,9 @@ private fun AdsScreen(activity: SubSettingsActivity, masterOn: Boolean, hl: Stri
                         HighlightSwitch(activity, Settings.KEY_ENTRANCE, masterOn, hl)
                         HighlightSwitch(activity, Settings.KEY_FRUIT, masterOn, hl)
                         HighlightSwitch(activity, Settings.KEY_INSTALL_RECOMMEND, masterOn, hl)
+                        HighlightSwitch(activity, Settings.KEY_REVERSE_AD, masterOn, hl)
+                        HighlightSwitch(activity, Settings.KEY_ACTIVE_POP, masterOn, hl)
+                        HighlightSwitch(activity, Settings.KEY_TOUCH_BALL, masterOn, hl)
         }
         Footer(stringResource(R.string.footer_ads))
     }

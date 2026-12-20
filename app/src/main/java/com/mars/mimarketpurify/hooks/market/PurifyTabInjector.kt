@@ -137,6 +137,25 @@ object PurifyTabInjector : BaseHook() {
         }.onFailure { debugLog("[$source] 注入异常: ${it.message}") }
     }
 
+    /** 克隆模板 TabInfo 后需清空的图标字段（模板通常是首页，保留会把首页图标带过来） */
+    private val clonedIconFields = setOf(
+        "os4Icon", "os4IconDark",
+        "iconNormalUrl", "iconNormalDarkUrl", "iconPressedUrl", "iconPressedDarkUrl",
+        "mNormalIconBg", "mPressedIconBg", "subTabPopIcon",
+    )
+
+    private fun clearClonedIconFields(clz: Class<*>, tab: Any) {
+        runCatching {
+            clz.declaredFields.forEach { f ->
+                if (Modifier.isStatic(f.modifiers) || f.name !in clonedIconFields) return@forEach
+                f.isAccessible = true
+                runCatching {
+                    f.set(tab, if (f.type == String::class.java) "" else null)
+                }
+            }
+        }
+    }
+
     private fun tagOf(tab: Any?): String? {
         if (tab == null) return null
         tabField?.let { f -> runCatching { return f.get(tab) as? String } }
@@ -158,6 +177,10 @@ object PurifyTabInjector : BaseHook() {
                 runCatching { f.set(tab, f.get(src)) }
             }
         }
+        // 清空从模板（通常是首页）克隆来的图标字段：4.132.10 的 Miux4 底栏在 addFragmentTab 后会
+        // 调用 loadTabIconAsync → loadOS4TabIcon 按 os4Icon/os4IconDark 异步加载图标，残留模板 URL
+        // 会把「更新」图标覆盖成首页图标；清空后由 getOs4LocalIconDrawable hook 的自绘图标生效。
+        clearClonedIconFields(tabInfoClz, tab)
         runCatching {
             tabInfoClz.fieldFinder().filterByName("tag").filterByType(String::class.java).firstOrNull()
                 ?.set(tab, PURIFY_UPDATE)

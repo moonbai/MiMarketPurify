@@ -42,6 +42,13 @@ import com.mars.mimarketpurify.hooks.market.PredictiveBackHook
 import com.mars.mimarketpurify.hooks.market.Miux4UpdateEntry
 // import 区：
 import com.mars.mimarketpurify.hooks.market.PurifyTabInjector
+// 4.132.10 新版新增渠道（旧版本自动跳过）
+import com.mars.mimarketpurify.hooks.market.AdSwitchHook
+import com.mars.mimarketpurify.hooks.market.ActivePopBlocker
+import com.mars.mimarketpurify.hooks.market.ReverseAdBlocker
+import com.mars.mimarketpurify.hooks.market.ShortPlayDeepClean
+import com.mars.mimarketpurify.hooks.market.TouchEntryBallBlocker
+import com.mars.mimarketpurify.hooks.market.UpdateFloatCardV3Blocker
 
 import com.mars.mimarketpurify.init.AppPackage
 import com.mars.mimarketpurify.init.AppRegister
@@ -97,6 +104,13 @@ object Market : AppRegister() {
             LongPressJumpToPlugin,
             InstallRecommendBlocker,
             PredictiveBackHook,
+            // 4.132.10 新版新增渠道（旧版本自动跳过）
+            AdSwitchHook,
+            ActivePopBlocker,
+            ReverseAdBlocker,
+            UpdateFloatCardV3Blocker,
+            TouchEntryBallBlocker,
+            ShortPlayDeepClean,
         )
     }
 }

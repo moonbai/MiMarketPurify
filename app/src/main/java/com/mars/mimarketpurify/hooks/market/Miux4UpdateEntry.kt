@@ -156,6 +156,27 @@ object Miux4UpdateEntry : BaseHook() {
 
         // ⑦ navigator 渲染闸门诊断
         hookNavigatorDiag()
+
+        // ⑧ 4.132.10：addFragmentTab 后会调 loadTabIconAsync(TabInfo, index)，按 TabInfo.os4Icon/os4IconDark
+        // 异步加载图标；注入项若残留模板（首页）的 os4Icon URL，会把自绘更新图标覆盖成首页图标。
+        // 这里对 purify_update 直接跳过异步加载，保留 createNavigationItem 时经 getOs4LocalIconDrawable
+        // 兜底注入的自绘更新图标。
+        val loadIconAsync = clz.declaredMethods.firstOrNull {
+            it.name == "loadTabIconAsync" && it.parameterTypes.size == 2
+        }
+        if (loadIconAsync != null) {
+            loadIconAsync.hooked {
+                val tag = runCatching { (args.getOrNull(0) as? Any)?.invokeAs<String>("getTag") }.getOrNull()
+                if (tag == PURIFY_UPDATE) {
+                    HookEnv.base.log(Log.DEBUG, TAG, "[Miux4图标] 跳过 purify_update 异步图标加载（保留自绘更新图标）")
+                    return@hooked null
+                }
+                return@hooked proceed()
+            }
+            HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] hooked loadTabIconAsync")
+        } else {
+            HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] loadTabIconAsync 未找到（旧版）")
+        }
     }
 
     /**
@@ -191,6 +212,43 @@ object Miux4UpdateEntry : BaseHook() {
             return@hooked result
         }
         HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] hooked TabInfo.getOs4LocalIconDrawable")
+
+        // 兜底 1：旧版 TabView 图标加载失败会回退 getDefaultTabIconDrawble()，该实现对未知 tag
+        // 固定返回 tab_icon_index（首页图标）→ 对 purify_update 返回自绘更新图标。
+        val getDefaultIcon = tabInfoClz.declaredMethods.firstOrNull {
+            it.name == "getDefaultTabIconDrawble" && it.parameterTypes.isEmpty()
+        }
+        if (getDefaultIcon != null) {
+            getDefaultIcon.hooked {
+                val tag = runCatching { (thisObject as? Any)?.invokeAs<String>("getTag") }.getOrNull()
+                if (tag == PURIFY_UPDATE) {
+                    return@hooked cachedPurifyIcon ?: buildUpdateIcon().also { cachedPurifyIcon = it }
+                }
+                return@hooked proceed()
+            }
+            HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] hooked TabInfo.getDefaultTabIconDrawble")
+        } else {
+            HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] getDefaultTabIconDrawble 未找到（旧版）")
+        }
+
+        // 兜底 2：4.132.10 的 loadTabIconAsync → loadOS4TabIcon 会按 os4Icon URL 用 Glide 加载图标；
+        // 对 purify_update 直接跳过，避免任何残留 URL 把自绘更新图标覆盖掉。
+        val loadOs4Icon = tabInfoClz.declaredMethods.firstOrNull {
+            it.name == "loadOS4TabIcon" && it.parameterTypes.size == 1
+        }
+        if (loadOs4Icon != null) {
+            loadOs4Icon.hooked {
+                val tag = runCatching { (thisObject as? Any)?.invokeAs<String>("getTag") }.getOrNull()
+                if (tag == PURIFY_UPDATE) {
+                    HookEnv.base.log(Log.DEBUG, TAG, "[Miux4图标] 跳过 loadOS4TabIcon 网络加载（purify_update）")
+                    return@hooked null
+                }
+                return@hooked proceed()
+            }
+            HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] hooked TabInfo.loadOS4TabIcon")
+        } else {
+            HookEnv.base.log(Log.DEBUG, TAG, "[图标诊断] loadOS4TabIcon 未找到（旧版）")
+        }
     }
 
     /** ⑦：BottomNavigator.H（收到几项）与 R0（每项过闸结果）。 */

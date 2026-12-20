@@ -55,7 +55,8 @@ class MainActivity : SettingsBaseActivity() {
         Settings.KEY_SEARCH, Settings.KEY_UPDATE_DL, Settings.KEY_DETAIL, Settings.KEY_RANK,
         Settings.KEY_FRUIT, Settings.KEY_ENTRANCE, Settings.KEY_DETAIL_EXTRAS,
         Settings.KEY_FLOATING_AD, Settings.KEY_AD_BACK_FLOAT, Settings.KEY_HOME_PAGE_DIALOG,
-        Settings.KEY_INSTALL_RECOMMEND
+        Settings.KEY_INSTALL_RECOMMEND, Settings.KEY_REVERSE_AD, Settings.KEY_ACTIVE_POP,
+        Settings.KEY_TOUCH_BALL
     )
     internal val mineKeys = listOf(
         Settings.KEY_MINE_RECOMMEND, Settings.KEY_MINE_OFFICIAL_TAB, Settings.KEY_MINE_CLEANUP,

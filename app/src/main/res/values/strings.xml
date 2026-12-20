@@ -155,6 +155,12 @@
     <string name="feat_home_page_dialog_summary">屏蔽进入首页时弹出的 Dialog 推广位</string>
     <string name="feat_install_recommend">安装后推荐</string>
     <string name="feat_install_recommend_summary">拦截点击安装后弹出的「用户还喜欢」推荐弹窗</string>
+    <string name="feat_reverse_ad">静默唤醒广告</string>
+    <string name="feat_reverse_ad_summary">屏蔽新版 ReverseAd 的定时调度、唤醒服务与落地页</string>
+    <string name="feat_active_pop">活跃弹窗推广</string>
+    <string name="feat_active_pop_summary">屏蔽退出/活跃时弹出的应用推荐弹窗</string>
+    <string name="feat_touch_ball">触摸入口悬浮球</string>
+    <string name="feat_touch_ball_summary">隐藏云控下发的底栏悬浮球入口</string>
     <string name="feat_mine_recommend">应用推荐与推广</string>
     <string name="feat_mine_recommend_summary">隐藏页面顶部推荐卡片与底部推广列表</string>
     <string name="feat_mine_official_tab">应用管理入口</string>

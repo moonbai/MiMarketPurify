@@ -43,6 +43,12 @@ object FeatureRegistry {
             SubSettingsActivity.PAGE_ADS, listOf("首页", "弹窗", "dialog", "promotion"), "cat_ad"),
         Feature(Settings.KEY_INSTALL_RECOMMEND, R.string.feat_install_recommend, R.string.feat_install_recommend_summary,
             SubSettingsActivity.PAGE_ADS, listOf("安装后", "用户还喜欢", "推荐弹窗", "install", "recommend"), "cat_ad"),
+        Feature(Settings.KEY_REVERSE_AD, R.string.feat_reverse_ad, R.string.feat_reverse_ad_summary,
+            SubSettingsActivity.PAGE_ADS, listOf("静默", "唤醒", "reverse", "wakeup", "后台"), "cat_ad"),
+        Feature(Settings.KEY_ACTIVE_POP, R.string.feat_active_pop, R.string.feat_active_pop_summary,
+            SubSettingsActivity.PAGE_ADS, listOf("活跃", "弹窗", "退出", "active", "pop", "dialog"), "cat_ad"),
+        Feature(Settings.KEY_TOUCH_BALL, R.string.feat_touch_ball, R.string.feat_touch_ball_summary,
+            SubSettingsActivity.PAGE_ADS, listOf("悬浮球", "触摸入口", "云控", "ball", "touch"), "cat_ad"),
         // ═══════════════ PAGE_MINE（我的页精简） ═══════════════
         Feature(Settings.KEY_MINE_RECOMMEND, R.string.feat_mine_recommend, R.string.feat_mine_recommend_summary,
             SubSettingsActivity.PAGE_MINE, listOf("推荐", "推广", "我的", "mine", "recommend"), "cat_mine"),

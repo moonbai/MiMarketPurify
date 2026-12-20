@@ -154,6 +154,14 @@ object Settings {
     const val KEY_LONG_PRESS_JUMP = "long_press_jump"
     const val KEY_INSTALL_RECOMMEND = "install_recommend"
 
+    // ═══════════════ 新版新增（应用商店 4.132.10+） ═══════════════
+    /** ReverseAd 静默唤醒广告链路（定时调度 / 唤醒服务 / 落地页） */
+    const val KEY_REVERSE_AD = "block_reverse_ad"
+    /** 活跃 / 退出弹窗推广（ActivePopManager） */
+    const val KEY_ACTIVE_POP = "block_active_pop"
+    /** 云控触摸入口悬浮球（TouchEntryFloatingBallHelper） */
+    const val KEY_TOUCH_BALL = "block_touch_ball"
+
     /** 主题模式：0=跟随系统，1=浅色，2=深色（模块自身 SP，不经目标 App） */
     const val KEY_THEME_MODE = "theme_mode"
 
