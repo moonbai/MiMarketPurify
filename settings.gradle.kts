@@ -13,9 +13,10 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
+// 说明：这里不再引入 org.gradle.toolchains.foojay-resolver-convention。
+// 本项目未使用 Java Toolchain（build.gradle.kts 中没有 jvmToolchain()），该插件实际不起作用；
+// 它需要在 Gradle Plugin Portal 解析，CI 上该仓库偶发不可达会直接导致 settings 阶段失败。
+// 守护进程 JDK 21 仍由 gradle/gradle-daemon-jvm.properties 的 Gradle 内置 Daemon JVM 机制指定。
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
