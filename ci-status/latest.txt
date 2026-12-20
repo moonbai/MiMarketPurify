@@ -1,4 +1,5 @@
-run: 50636086866 attempt 1
-sha: 57bc625ee82a6c52aac3e88a7a339ac8fecd34d4
-outcome: failure
+run: 50636853824 attempt 1
+sha: 5e2a3b09a0cb5a6d454a77f99ba1b301b2f58de6
+outcome: success
 apk:
+  app/build/outputs/apk/release/app-release.apk 2663636 bytes
