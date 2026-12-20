@@ -5,18 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import android.net.Uri
-import android.os.Environment
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.core.content.FileProvider
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import com.mars.mimarketpurify.util.UpdateChecker
 import com.mars.mimarketpurify.util.UpdateCheckResult
 import com.mars.mimarketpurify.util.MarketRestarter
@@ -123,9 +114,6 @@ private data class RefProject(val repoName: String, val url: String, val label: 
 fun AboutContent(activity: ComponentActivity, onBack: () -> Unit, floatingBarInset: Dp = 0.dp) {
     val colors = MiuixTheme.colorScheme
     var updateInfo by remember { mutableStateOf<UpdateCheckResult.Available?>(null) }
-    var showUpdate by remember { mutableStateOf(false) }
-    var downloading by remember { mutableStateOf(false) }
-    var downloadProgress by remember { mutableStateOf(0f) }
     val scrollState = rememberScrollState()
 
     BackHandler(onBack = onBack)
@@ -135,7 +123,7 @@ fun AboutContent(activity: ComponentActivity, onBack: () -> Unit, floatingBarIns
             val result = UpdateChecker.check()
             activity.runOnUiThread {
                 when (result) {
-                    is UpdateCheckResult.Available -> { updateInfo = result; showUpdate = true }
+                    is UpdateCheckResult.Available -> { updateInfo = result }
                     is UpdateCheckResult.Latest ->
                         Toast.makeText(activity, activity.getString(R.string.toast_latest), Toast.LENGTH_SHORT).show()
                     is UpdateCheckResult.Unavailable ->
@@ -239,117 +227,8 @@ fun AboutContent(activity: ComponentActivity, onBack: () -> Unit, floatingBarIns
             Footer(stringResource(R.string.about_footer))
         }
 
-        if (showUpdate && updateInfo != null) {
-            val info = updateInfo!!
-            AlertDialog(
-                onDismissRequest = { showUpdate = false },
-                title = { Text(text = stringResource(R.string.about_update_title), color = colors.onSurface) },
-                text = {
-                    val sizeText = if (info.sizeBytes > 0) {
-                        stringResource(R.string.about_update_size, info.sizeBytes / 1048576.0)
-                    } else ""
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.5f).dp)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        val updateFound = stringResource(R.string.about_update_found, info.versionName)
-                        Text(
-                            text = buildString {
-                                append(updateFound)
-                                if (sizeText.isNotEmpty()) append("\n$sizeText")
-                            },
-                            style = MiuixTheme.textStyles.body2,
-                            color = colors.onSurfaceVariantSummary,
-                            lineHeight = (14 * 1.4).sp,
-                        )
-                        if (info.notes.isNotBlank()) {
-                            Spacer(Modifier.height(12.dp))
-                            ReleaseNotesView(
-                                notes = info.notes,
-                                onImageClick = { openLink(activity, it) },
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showUpdate = false
-                        downloading = true
-                        downloadProgress = 0f
-                        startDownload(
-                            activity = activity,
-                            info = info,
-                            onProgress = { d, t ->
-                                activity.runOnUiThread {
-                                    downloadProgress = if (t > 0) (d.toFloat() / t).coerceIn(0f, 1f) else -1f
-                                }
-                            },
-                            onDone = { file ->
-                                activity.runOnUiThread {
-                                    downloading = false
-                                    installApk(activity, file)
-                                }
-                            },
-                            onError = { e ->
-                                activity.runOnUiThread {
-                                    downloading = false
-                                    Toast.makeText(activity, activity.getString(R.string.toast_download_fail, e.message ?: ""), Toast.LENGTH_LONG).show()
-                                }
-                            },
-                        )
-                    }) { Text(text = stringResource(R.string.about_download_install), color = colors.primary) }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        showUpdate = false
-                        openLink(activity, info.releaseUrl)
-                    }) { Text(text = stringResource(R.string.about_go_release), color = colors.onSurfaceVariantSummary) }
-                },
-            )
-        }
-
-        if (downloading) {
-            AlertDialog(
-                onDismissRequest = {},
-                confirmButton = {},
-                text = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.about_downloading),
-                            style = MiuixTheme.textStyles.body1,
-                            color = colors.onSurface,
-                        )
-                        Spacer(Modifier.height(18.dp))
-                        if (downloadProgress >= 0f) {
-                            CircularProgressIndicator(progress = downloadProgress)
-                            Spacer(Modifier.height(12.dp))
-                            LinearProgressIndicator(
-                                progress = downloadProgress,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "${(downloadProgress * 100).toInt()}%",
-                                style = MiuixTheme.textStyles.body2,
-                                color = colors.onSurfaceVariantSummary,
-                            )
-                        } else {
-                            CircularProgressIndicator(progress = null)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(R.string.about_download_progress),
-                                style = MiuixTheme.textStyles.body2,
-                                color = colors.onSurfaceVariantSummary,
-                            )
-                        }
-                    }
-                },
-            )
+        updateInfo?.let { info ->
+            UpdateDialogHost(activity = activity, info = info, onDismiss = { updateInfo = null })
         }
     }
 }
@@ -550,67 +429,6 @@ private fun AboutUpdateBar(
     }
 }
 
-private fun openLink(activity: ComponentActivity, url: String) {
+internal fun openLink(activity: ComponentActivity, url: String) {
     runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-}
-
-private fun startDownload(
-    activity: ComponentActivity,
-    info: UpdateCheckResult.Available,
-    onProgress: (downloaded: Long, total: Long) -> Unit,
-    onDone: (File) -> Unit,
-    onError: (Exception) -> Unit,
-) {
-    Thread {
-        try {
-            val dir = activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: activity.cacheDir
-            dir.mkdirs()
-            val file = File(dir, info.apkName.ifBlank { "MiMarketPurify_update.apk" })
-            downloadFile(info.apkUrl, file, onProgress)
-            onDone(file)
-        } catch (e: Exception) {
-            onError(e)
-        }
-    }.start()
-}
-
-private fun downloadFile(
-    url: String,
-    dest: File,
-    onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
-) {
-    val conn = URL(url).openConnection() as HttpURLConnection
-    conn.connectTimeout = 15_000
-    conn.readTimeout = 15_000
-    try {
-        if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${conn.responseCode}")
-        val total = conn.contentLengthLong.takeIf { it >= 0 } ?: 0L
-        conn.inputStream.use { input ->
-            FileOutputStream(dest).use { out ->
-                val buf = ByteArray(8192)
-                var read: Int
-                var downloaded = 0L
-                while (input.read(buf).also { read = it } != -1) {
-                    out.write(buf, 0, read)
-                    downloaded += read
-                    onProgress(downloaded, total)
-                }
-            }
-        }
-    } finally {
-        conn.disconnect()
-    }
-}
-
-private fun installApk(context: Context, file: File) {
-    val uri = FileProvider.getUriForFile(context, "com.mars.mimarketpurify.fileprovider", file)
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, "application/vnd.android.package-archive")
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { context.startActivity(intent) }.onFailure {
-        Toast.makeText(context, context.getString(R.string.toast_install_fail), Toast.LENGTH_LONG).show()
-        openLink(context as ComponentActivity, "https://github.com/moonbai/MiMarketPurify/releases/latest")
-    }
 }

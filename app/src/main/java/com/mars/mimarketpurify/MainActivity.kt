@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.mars.mimarketpurify.ui.MainScreen
 import com.mars.mimarketpurify.ui.ModuleTheme
 import com.mars.mimarketpurify.ui.components.AboutContent
+import com.mars.mimarketpurify.ui.components.UpdateDialogHost
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.mars.mimarketpurify.util.FloatingTabBar
 import com.mars.mimarketpurify.util.FloatingTabItem
@@ -49,6 +50,9 @@ import com.mars.mimarketpurify.Settings
 class MainActivity : SettingsBaseActivity() {
 
     private val KEY_LAST_UPDATE_CHECK_DAY = "last_update_check_day"
+
+    /** 自动检查发现的新版本；非空时在主页 / 关于页之上直接弹出更新日志窗口 */
+    private var pendingUpdate by mutableStateOf<UpdateCheckResult.Available?>(null)
 
     internal val adKeys = listOf(
         Settings.KEY_SPLASH, Settings.KEY_MAIN_TAB, Settings.KEY_HOME_FEED,
@@ -113,6 +117,14 @@ class MainActivity : SettingsBaseActivity() {
                     if (pluginBarOn) {
                         BottomNavBar(selected = tab, modifier = Modifier.align(Alignment.BottomCenter)) { tab = it }
                     }
+                    // 自动检查发现新版本：直接弹出与关于页一致的更新日志窗口
+                    pendingUpdate?.let { info ->
+                        UpdateDialogHost(
+                            activity = this@MainActivity,
+                            info = info,
+                            onDismiss = { pendingUpdate = null },
+                        )
+                    }
                 }
             }
         }
@@ -121,7 +133,8 @@ class MainActivity : SettingsBaseActivity() {
 
     /**
      * 启动后自动检查更新：每天最多一次（以本地日期 yyyyMMdd 去重，写入 SharedPreferences）。
-     * 后台线程静默检查，仅当发现新版本时用 Toast 轻提示，失败/已是最新都不打扰用户。
+     * 后台线程静默检查，发现新版本时直接弹出更新日志窗口（与关于页手动检查一致），
+     * 失败 / 已是最新都不打扰用户。
      */
     private fun maybeCheckUpdateDaily() {
         val prefs = getPreferences(MODE_PRIVATE)
@@ -132,7 +145,7 @@ class MainActivity : SettingsBaseActivity() {
             val result = UpdateChecker.check()
             runOnUiThread {
                 if (result is UpdateCheckResult.Available) {
-                    Toast.makeText(this@MainActivity, this@MainActivity.getString(R.string.toast_new_version, result.versionName), Toast.LENGTH_LONG).show()
+                    pendingUpdate = result
                 }
             }
         }.start()
