@@ -1,0 +1,5 @@
+run: 50638128177 attempt 1
+sha: 5fb0dc644febe65caf6d770914ac825caf9510ed
+outcome: success
+apk:
+  app/build/outputs/apk/release/app-release.apk 2663636 bytes
