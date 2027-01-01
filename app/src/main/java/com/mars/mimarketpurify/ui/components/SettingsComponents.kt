@@ -60,6 +60,7 @@ import com.mars.mimarketpurify.MiuiX
 import com.mars.mimarketpurify.R
 import com.mars.mimarketpurify.Settings
 import com.mars.mimarketpurify.SettingsBaseActivity
+import com.mars.mimarketpurify.util.DeviceProfile
 import com.mars.mimarketpurify.util.FloatingTabBarDefaults
 import com.mars.mimarketpurify.PrivacyPolicyActivity
 import com.mars.mimarketpurify.useDarkTheme
@@ -739,6 +740,218 @@ fun PrefColorRow(
                 )
             },
         )
+    }
+}
+
+// ==================== 偏好绑定：机型伪装档案（内置档案来自 assets/device_profiles.json，另支持自定义） ====================
+
+private fun isCustomProfile(profile: DeviceProfile?): Boolean =
+    profile?.id?.startsWith("custom_") == true
+
+@Composable
+private fun ProfileInputField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(
+            text = label,
+            style = MiuixTheme.textStyles.footnote1,
+            color = colors.onSurfaceVariantSummary,
+        )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = TextStyle(color = colors.onSurface, fontSize = 14.sp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(colors.surface)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+        )
+    }
+}
+
+@Composable
+fun PrefModelProfile(
+    activity: SettingsBaseActivity,
+    profiles: List<DeviceProfile>,
+) {
+    val tick by activity.refreshSignal
+    val selected = remember(tick) {
+        DeviceProfile.fromJson(activity.readLocalString(Settings.KEY_MODEL_PROFILE, ""))
+    }
+    val customSelected = isCustomProfile(selected)
+    var query by remember { mutableStateOf("") }
+    var showCustom by remember { mutableStateOf(customSelected) }
+    var model by remember { mutableStateOf(if (customSelected) selected!!.model else "") }
+    var device by remember { mutableStateOf(if (customSelected) selected!!.device else "") }
+    var product by remember { mutableStateOf(if (customSelected) selected!!.product else "") }
+    var label by remember { mutableStateOf(if (customSelected) selected!!.label else "") }
+    var brand by remember { mutableStateOf(if (customSelected) selected!!.brand else "Xiaomi") }
+    var manufacturer by remember {
+        mutableStateOf(if (customSelected) selected!!.manufacturer else "Xiaomi")
+    }
+    val colors = MiuixTheme.colorScheme
+    val candidates = remember(query, profiles) {
+        val keyword = query.trim().lowercase()
+        val matched = if (keyword.isEmpty()) profiles else profiles.filter { p ->
+            p.label.lowercase().contains(keyword) ||
+                p.model.lowercase().contains(keyword) ||
+                p.device.lowercase().contains(keyword)
+        }
+        matched.take(40)
+    }
+    // 自定义项始终置顶：即使搜索无命中或内置档案缺少目标机型，也能手动填写
+    val items = buildList {
+        add(
+            DropdownItem(
+                text = stringResource(R.string.model_profile_custom),
+                selected = customSelected,
+                onClick = { showCustom = true },
+            ),
+        )
+        candidates.forEach { p ->
+            add(
+                DropdownItem(
+                    text = "${p.label}（${p.model}）",
+                    selected = p.id == selected?.id,
+                    onClick = {
+                        showCustom = false
+                        activity.writeRemoteString(Settings.KEY_MODEL_PROFILE, p.toJson().toString())
+                        activity.refreshSignal.value++
+                    },
+                ),
+            )
+        }
+    }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = MiuiX.ROW_PAD_H.dp)) {
+        BasicTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            textStyle = TextStyle(color = colors.onSurface, fontSize = 15.sp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            decorationBox = { inner ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surfaceContainer)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                ) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.model_filter_hint),
+                            color = colors.onSurfaceVariantSummary,
+                            fontSize = 15.sp,
+                        )
+                    }
+                    inner()
+                }
+            },
+        )
+    }
+    DropdownPreference(
+        title = stringResource(R.string.model_profile_title),
+        summary = if (candidates.isEmpty()) stringResource(R.string.model_profile_empty)
+        else stringResource(R.string.model_profile_summary),
+        valueText = selected?.let { "${it.label}（${it.model}）" }
+            ?: stringResource(R.string.model_profile_none),
+        enabled = true,
+        entries = listOf(DropdownEntry(items = items)),
+    )
+    if (showCustom) {
+        Spacer(Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surfaceContainer)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.model_custom_title),
+                style = MiuixTheme.textStyles.body1,
+                color = colors.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.model_custom_summary),
+                style = MiuixTheme.textStyles.footnote1,
+                color = colors.onSurfaceVariantSummary,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_model),
+                value = model,
+                onValueChange = { model = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_device),
+                value = device,
+                onValueChange = { device = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_product),
+                value = product,
+                onValueChange = { product = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_label),
+                value = label,
+                onValueChange = { label = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_brand),
+                value = brand,
+                onValueChange = { brand = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_manufacturer),
+                value = manufacturer,
+                onValueChange = { manufacturer = it },
+            )
+            if (model.isBlank() || device.isBlank()) {
+                Text(
+                    text = stringResource(R.string.model_custom_required),
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = colors.onSurfaceVariantSummary,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(
+                    enabled = model.isNotBlank() && device.isNotBlank(),
+                    onClick = {
+                        val m = model.trim()
+                        val d = device.trim()
+                        val b = brand.trim().ifBlank { "Xiaomi" }
+                        val custom = DeviceProfile(
+                            id = "custom_${m.lowercase()}_${d.lowercase()}",
+                            label = label.trim().ifBlank { m },
+                            marketname = label.trim().ifBlank { m },
+                            brand = b,
+                            manufacturer = manufacturer.trim().ifBlank { b },
+                            model = m,
+                            device = d,
+                            product = product.trim().ifBlank { d },
+                        )
+                        activity.writeRemoteString(Settings.KEY_MODEL_PROFILE, custom.toJson().toString())
+                        activity.refreshSignal.value++
+                    },
+                ) {
+                    Text(stringResource(R.string.model_custom_save), color = colors.primary)
+                }
+            }
+        }
     }
 }
 

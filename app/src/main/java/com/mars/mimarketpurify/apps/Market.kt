@@ -49,6 +49,7 @@ import com.mars.mimarketpurify.hooks.market.ReverseAdBlocker
 import com.mars.mimarketpurify.hooks.market.ShortPlayDeepClean
 import com.mars.mimarketpurify.hooks.market.TouchEntryBallBlocker
 import com.mars.mimarketpurify.hooks.market.UpdateFloatCardV3Blocker
+import com.mars.mimarketpurify.hooks.market.DeviceModelSpoof
 
 import com.mars.mimarketpurify.init.AppPackage
 import com.mars.mimarketpurify.init.AppRegister
@@ -111,6 +112,8 @@ object Market : AppRegister() {
             UpdateFloatCardV3Blocker,
             TouchEntryBallBlocker,
             ShortPlayDeepClean,
+            // 机型伪装（默认关闭；仅在本进程生效）
+            DeviceModelSpoof,
         )
     }
 }

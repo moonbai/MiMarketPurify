@@ -165,6 +165,12 @@ fun MainScreen(
                 SwitchRow(title = stringResource(FeatureRegistry.titleRes(com.mars.mimarketpurify.Settings.KEY_UPDATE_DIALOG)), summary = stringResource(FeatureRegistry.summaryRes(com.mars.mimarketpurify.Settings.KEY_UPDATE_DIALOG)),
                     checked = activity.readLocal(com.mars.mimarketpurify.Settings.KEY_UPDATE_DIALOG, true),
                     enabled = masterOn.value) { activity.writeRemote(com.mars.mimarketpurify.Settings.KEY_UPDATE_DIALOG, it) }
+                Spacer(Modifier.height(MiuiX.ROW_GAP.dp))
+                SettingItem(
+                    headlineText = stringResource(R.string.page_spoof),
+                    supportingText = stringResource(R.string.ui_spoof_summary),
+                    onClick = { activity.openPage(SubSettingsActivity.PAGE_SPOOF) },
+                )
             }
 
             SettingsSection(topLabel = stringResource(R.string.ui_module)) {

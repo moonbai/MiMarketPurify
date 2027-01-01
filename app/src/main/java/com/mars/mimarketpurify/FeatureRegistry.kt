@@ -117,6 +117,9 @@ object FeatureRegistry {
             SubSettingsActivity.PAGE_THEME, listOf("插件", "悬浮", "底栏", "plugin", "floating"), "cat_floating"),
         Feature(Settings.KEY_PREDICTIVE_BACK, R.string.feat_predictive_back, R.string.feat_predictive_back_summary,
             SubSettingsActivity.PAGE_THEME, listOf("返回", "手势", "predictive", "back", "gesture"), "cat_theme"),
+        // ═══════════════ PAGE_SPOOF（机型伪装） ═══════════════
+        Feature(Settings.KEY_MODEL_SPOOF, R.string.feat_model_spoof, R.string.feat_model_spoof_summary,
+            SubSettingsActivity.PAGE_SPOOF, listOf("机型", "伪装", "型号", "灰度", "model", "spoof", "device"), "cat_enhance"),
     )
 
     /** 按 KEY 索引；主页 / 子界面 / 关于页统一从此处取名称与描述资源 ID，避免多份定义漂移 */
@@ -132,6 +135,7 @@ object FeatureRegistry {
         SubSettingsActivity.PAGE_TABS to R.string.page_tabs,
         SubSettingsActivity.PAGE_MISC to R.string.page_misc,
         SubSettingsActivity.PAGE_THEME to R.string.page_theme,
+        SubSettingsActivity.PAGE_SPOOF to R.string.page_spoof,
     )
 
     /** 分类标题资源 ID（key 与 allFeatures 的 category 字段及 categoryColors 保持一致，带 cat_ 前缀） */

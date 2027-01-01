@@ -26,6 +26,7 @@ import com.mars.mimarketpurify.MiuiX
 import com.mars.mimarketpurify.Settings
 import com.mars.mimarketpurify.ui.ModuleTheme
 import com.mars.mimarketpurify.ui.components.*
+import com.mars.mimarketpurify.util.DeviceProfileCatalog
 import com.mars.mimarketpurify.util.FloatingTabBarDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -39,6 +40,7 @@ class SubSettingsActivity : SettingsBaseActivity() {
         const val PAGE_TABS = "tabs"
         const val PAGE_MISC = "misc"
         const val PAGE_THEME = "theme"
+        const val PAGE_SPOOF = "spoof"
 
         fun intent(ctx: Context, page: String, highlight: String? = null): Intent =
             Intent(ctx, SubSettingsActivity::class.java)
@@ -68,6 +70,7 @@ class SubSettingsActivity : SettingsBaseActivity() {
                         PAGE_TABS -> TabsScreen(activity = this@SubSettingsActivity, masterOn = masterOn.value)
                         PAGE_MISC -> MiscScreen(activity = this@SubSettingsActivity, masterOn = masterOn.value, hl)
                         PAGE_THEME -> ThemeScreen(activity = this@SubSettingsActivity)
+                        PAGE_SPOOF -> SpoofScreen(activity = this@SubSettingsActivity, masterOn = masterOn.value)
                     }
                 }
             }
@@ -393,5 +396,34 @@ private fun ThemeScreen(activity: SubSettingsActivity) {
         }
 
         Footer(stringResource(R.string.footer_theme))
+    }
+}
+
+// ═══════════════ 机型伪装（仅应用商店进程） ═══════════════
+
+@Composable
+private fun SpoofScreen(activity: SubSettingsActivity, masterOn: Boolean) {
+    val tick by activity.refreshSignal
+    val spoofOn by remember(tick) { mutableStateOf(activity.readLocal(Settings.KEY_MODEL_SPOOF, false)) }
+    val profiles = remember { DeviceProfileCatalog.load(activity) }
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()
+            .padding(horizontal = MiuiX.PAGE_H.dp, vertical = 8.dp)
+            .padding(bottom = FloatingTabBarDefaults.Height + Settings.floatingBarBottomMarginDp().dp),
+    ) {
+        SettingsSection(topLabel = stringResource(R.string.sec_model_spoof)) {
+            PrefSwitch(
+                activity = activity,
+                key = Settings.KEY_MODEL_SPOOF, title = stringResource(FeatureRegistry.titleRes(Settings.KEY_MODEL_SPOOF)), summary = stringResource(FeatureRegistry.summaryRes(Settings.KEY_MODEL_SPOOF)),
+                default = false,
+                enabled = masterOn,
+                onChanged = { activity.refreshSignal.value++ },
+            )
+            if (spoofOn) {
+                Spacer(Modifier.height(12.dp))
+                PrefModelProfile(activity = activity, profiles = profiles)
+            }
+        }
+        Footer(stringResource(R.string.footer_model_spoof))
     }
 }

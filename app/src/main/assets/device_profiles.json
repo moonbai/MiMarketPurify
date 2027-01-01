@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "source": "KHwang9883/MobileModels brands/xiaomi_cn.md (CC BY-NC-SA 4.0)",
+  "note": "只存机型恒量；release / build id / incremental 运行时动态引用当前系统并拼装 fingerprint",
+  "profiles": [
+    {
+      "id": "2605epn8ec_byron",
+      "label": "Xiaomi 17 Max",
+      "marketname": "Xiaomi 17 Max",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "2605EPN8EC",
+      "device": "byron",
+      "product": "byron"
+    },
+    {
+      "id": "m531da_chagall",
+      "label": "Xiaomi 17T",
+      "marketname": "Xiaomi 17T",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "M531DA",
+      "device": "chagall",
+      "product": "chagall"
+    },
+    {
+      "id": "m025ec_warhol",
+      "label": "Xiaomi 17T Pro",
+      "marketname": "Xiaomi 17T Pro",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "M025EC",
+      "device": "warhol",
+      "product": "warhol"
+    },
+    {
+      "id": "m261db_venice",
+      "label": "Xiaomi 18",
+      "marketname": "Xiaomi 18",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "M261DB",
+      "device": "venice",
+      "product": "venice"
+    },
+    {
+      "id": "m610bb_hongkong",
+      "label": "Xiaomi 18 Pro",
+      "marketname": "Xiaomi 18 Pro",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "M610BB",
+      "device": "hongkong",
+      "product": "hongkong",
+      "board": "art",
+      "platform": "art"
+    },
+    {
+      "id": "m154ff_madrid",
+      "label": "Xiaomi 18 Pro Max",
+      "marketname": "Xiaomi 18 Pro Max",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "M154FF",
+      "device": "madrid",
+      "product": "madrid",
+      "board": "art",
+      "platform": "art"
+    },
+    {
+      "id": "2608bpx34c_lhasa",
+      "label": "Xiaomi 18 Fold",
+      "marketname": "Xiaomi 18 Fold",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "2608BPX34C",
+      "device": "lhasa",
+      "product": "lhasa"
+    },
+    {
+      "id": "2602brna4c_somalia",
+      "label": "REDMI 17 5G",
+      "marketname": "REDMI 17 5G",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2602BRNA4C",
+      "device": "somalia",
+      "product": "somalia"
+    },
+    {
+      "id": "26021rn18c_mist",
+      "label": "REDMI Note 17",
+      "marketname": "REDMI Note 17",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "26021RN18C",
+      "device": "mist",
+      "product": "mist"
+    },
+    {
+      "id": "2607dra18c_iolite",
+      "label": "REDMI Note 17 Pro / REDMI Note 17 Pro 焕新版",
+      "marketname": "REDMI Note 17 Pro / REDMI Note 17 Pro 焕新版",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2607DRA18C",
+      "device": "iolite",
+      "product": "iolite"
+    },
+    {
+      "id": "m077ce_mist",
+      "label": "REDMI Note 18",
+      "marketname": "REDMI Note 18",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M077CE",
+      "device": "mist",
+      "product": "mist"
+    },
+    {
+      "id": "m540bf_zadar",
+      "label": "REDMI Note 18 Pro",
+      "marketname": "REDMI Note 18 Pro",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M540BF",
+      "device": "zadar",
+      "product": "zadar"
+    },
+    {
+      "id": "m841ee_canberra",
+      "label": "REDMI Note 18 Pro Max",
+      "marketname": "REDMI Note 18 Pro Max",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M841EE",
+      "device": "canberra",
+      "product": "canberra"
+    },
+    {
+      "id": "2602brt18c_dash",
+      "label": "REDMI Turbo 5 Max",
+      "marketname": "REDMI Turbo 5 Max",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2602BRT18C",
+      "device": "dash",
+      "product": "dash"
+    },
+    {
+      "id": "2604frk1ec_prague",
+      "label": "REDMI K90 Max",
+      "marketname": "REDMI K90 Max",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2604FRK1EC",
+      "device": "prague",
+      "product": "prague"
+    },
+    {
+      "id": "m332bf_warsaw",
+      "label": "REDMI K90 至尊版",
+      "marketname": "REDMI K90 至尊版",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M332BF",
+      "device": "warsaw",
+      "product": "warsaw"
+    },
+    {
+      "id": "m786bc_warsaw",
+      "label": "REDMI K100",
+      "marketname": "REDMI K100",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M786BC",
+      "device": "warsaw",
+      "product": "warsaw"
+    },
+    {
+      "id": "m511cd_athens",
+      "label": "REDMI K100 Pro",
+      "marketname": "REDMI K100 Pro",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M511CD",
+      "device": "athens",
+      "product": "athens"
+    },
+    {
+      "id": "m098fe_songyuan",
+      "label": "REDMI K100 Pro Max",
+      "marketname": "REDMI K100 Pro Max",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "M098FE",
+      "device": "songyuan",
+      "product": "songyuan"
+    },
+    {
+      "id": "26020rn1ac_somalia",
+      "label": "REDMI R70 5G / REDMI R70m 5G",
+      "marketname": "REDMI R70 5G / REDMI R70m 5G",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "26020RN1AC",
+      "device": "somalia",
+      "product": "somalia"
+    },
+    {
+      "id": "26062rn92c_steppe",
+      "label": "REDMI M100",
+      "marketname": "REDMI M100",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "26062RN92C",
+      "device": "steppe",
+      "product": "steppe"
+    },
+    {
+      "id": "25019pnf3c_xuanyuan",
+      "label": "Xiaomi 15 Ultra",
+      "marketname": "Xiaomi 15 Ultra",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25019PNF3C",
+      "device": "xuanyuan",
+      "product": "xuanyuan",
+      "board": "sun",
+      "platform": "sun"
+    },
+    {
+      "id": "25010pn30c_xuanyuan",
+      "label": "Xiaomi 15 Ultra 双卫星版",
+      "marketname": "Xiaomi 15 Ultra",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25010PN30C",
+      "device": "xuanyuan",
+      "product": "xuanyuan",
+      "board": "sun",
+      "platform": "sun"
+    },
+    {
+      "id": "25042pn24c_dijun",
+      "label": "Xiaomi 15S Pro",
+      "marketname": "Xiaomi 15S Pro",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25042PN24C",
+      "device": "dijun",
+      "product": "dijun"
+    },
+    {
+      "id": "25113pn0ec_pudding",
+      "label": "Xiaomi 17",
+      "marketname": "Xiaomi 17",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25113PN0EC",
+      "device": "pudding",
+      "product": "pudding",
+      "board": "canoe",
+      "platform": "canoe"
+    },
+    {
+      "id": "25098pn5ac_pandora",
+      "label": "Xiaomi 17 Pro",
+      "marketname": "Xiaomi 17 Pro",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25098PN5AC",
+      "device": "pandora",
+      "product": "pandora"
+    },
+    {
+      "id": "2509fpn0bc_popsicle",
+      "label": "Xiaomi 17 Pro Max",
+      "marketname": "Xiaomi 17 Pro Max",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "2509FPN0BC",
+      "device": "popsicle",
+      "product": "popsicle"
+    },
+    {
+      "id": "2512bpndac_nezha",
+      "label": "Xiaomi 17 Ultra / Xiaomi 17 Ultra by Leica (非卫星)",
+      "marketname": "Xiaomi 17 Ultra / Xiaomi 17 Ultra by Leica",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "2512BPNDAC",
+      "device": "nezha",
+      "product": "nezha",
+      "board": "canoe",
+      "platform": "canoe"
+    },
+    {
+      "id": "25128pna1c_nezha",
+      "label": "Xiaomi 17 Ultra by Leica (卫星通讯)",
+      "marketname": "Xiaomi 17 Ultra by Leica",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25128PNA1C",
+      "device": "nezha",
+      "product": "nezha",
+      "board": "canoe",
+      "platform": "canoe"
+    },
+    {
+      "id": "2505apx7bc_bixi",
+      "label": "Xiaomi MIX Flip 2",
+      "marketname": "Xiaomi MIX Flip 2",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "2505APX7BC",
+      "device": "bixi",
+      "product": "bixi"
+    },
+    {
+      "id": "25067pye3c_luming",
+      "label": "Xiaomi Civi 5 Pro",
+      "marketname": "Xiaomi Civi 5 Pro",
+      "brand": "Xiaomi",
+      "manufacturer": "Xiaomi",
+      "model": "25067PYE3C",
+      "device": "luming",
+      "product": "luming"
+    },
+    {
+      "id": "25082rnc1c_tornado",
+      "label": "REDMI 15R 5G / REDMI R80 5G / REDMI R80m 5G",
+      "marketname": "REDMI 15R 5G / REDMI R80 5G / REDMI R80m 5G",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25082RNC1C",
+      "device": "tornado",
+      "product": "tornado"
+    },
+    {
+      "id": "25098ra98c_kunzite",
+      "label": "REDMI Note 15",
+      "marketname": "REDMI Note 15",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25098RA98C",
+      "device": "kunzite",
+      "product": "kunzite"
+    },
+    {
+      "id": "25080rabdc_lapis",
+      "label": "REDMI Note 15 Pro",
+      "marketname": "REDMI Note 15 Pro",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25080RABDC",
+      "device": "lapis",
+      "product": "lapis"
+    },
+    {
+      "id": "2510era8bc_flourite",
+      "label": "REDMI Note 15 Pro+",
+      "marketname": "REDMI Note 15 Pro+",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2510ERA8BC",
+      "device": "flourite",
+      "product": "flourite"
+    },
+    {
+      "id": "25104radac_flourite",
+      "label": "REDMI Note 15 Pro+ 卫星消息版",
+      "marketname": "REDMI Note 15 Pro+",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25104RADAC",
+      "device": "flourite",
+      "product": "flourite"
+    },
+    {
+      "id": "25057ra09c_spring",
+      "label": "REDMI Note 15R",
+      "marketname": "REDMI Note 15R",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25057RA09C",
+      "device": "spring",
+      "product": "spring"
+    },
+    {
+      "id": "25053rt47c_onyx",
+      "label": "REDMI Turbo 4 Pro",
+      "marketname": "REDMI Turbo 4 Pro",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25053RT47C",
+      "device": "onyx",
+      "product": "onyx"
+    },
+    {
+      "id": "2511frt34c_klee",
+      "label": "REDMI Turbo 5",
+      "marketname": "REDMI Turbo 5",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2511FRT34C",
+      "device": "klee",
+      "product": "klee"
+    },
+    {
+      "id": "25060rk16c_dali",
+      "label": "REDMI K80 至尊版",
+      "marketname": "REDMI K80 至尊版",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25060RK16C",
+      "device": "dali",
+      "product": "dali"
+    },
+    {
+      "id": "2510drk44c_annibale",
+      "label": "REDMI K90",
+      "marketname": "REDMI K90",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "2510DRK44C",
+      "device": "annibale",
+      "product": "annibale"
+    },
+    {
+      "id": "25102rkbec_myron",
+      "label": "REDMI K90 Pro Max",
+      "marketname": "REDMI K90 Pro Max",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25102RKBEC",
+      "device": "myron",
+      "product": "myron"
+    },
+    {
+      "id": "25102rk69c_myron",
+      "label": "REDMI K90 Pro Max 冠军版",
+      "marketname": "REDMI K90 Pro Max",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "model": "25102RK69C",
+      "device": "myron",
+      "product": "myron"
+    }
+  ]
+}

@@ -37,6 +37,9 @@ abstract class SettingsBaseActivity : ComponentActivity(), ServiceStateListener 
     /** service 未连接期间的待写入整型值，连接后补写。 */
     private val pendingIntWrites = mutableMapOf<String, Int>()
 
+    /** service 未连接期间的待写入字符串值（机型档案等），连接后补写。 */
+    private val pendingStringWrites = mutableMapOf<String, String>()
+
     /**
      * 当前 Activity 在 [applyWindowTheme] 中实际套用的明暗状态。
      * 用于 [onResume] 检测主题模式改动后是否需要重建以重新着色（[setContent] 仅执行一次）。
@@ -117,6 +120,11 @@ abstract class SettingsBaseActivity : ComponentActivity(), ServiceStateListener 
                 pendingIntWrites.forEach { (k, v) -> prefs?.edit()?.putInt(k, v)?.apply() }
                 pendingIntWrites.clear()
             }
+            if (service != null && pendingStringWrites.isNotEmpty()) {
+                val prefs = service.getRemotePreferences(PREFS_GROUP)
+                pendingStringWrites.forEach { (k, v) -> prefs?.edit()?.putString(k, v)?.apply() }
+                pendingStringWrites.clear()
+            }
             refreshAll()
         }
     }
@@ -159,6 +167,9 @@ abstract class SettingsBaseActivity : ComponentActivity(), ServiceStateListener 
     internal fun readLocalInt(key: String, def: Int): Int =
         service?.getRemotePreferences(PREFS_GROUP)?.getInt(key, def) ?: def
 
+    internal fun readLocalString(key: String, def: String): String =
+        runCatching { service?.getRemotePreferences(PREFS_GROUP)?.getString(key, def) }.getOrNull() ?: def
+
     internal fun writeRemoteInt(key: String, value: Int) {
         val prefs = service?.getRemotePreferences(PREFS_GROUP)
         if (prefs == null) {
@@ -174,7 +185,11 @@ abstract class SettingsBaseActivity : ComponentActivity(), ServiceStateListener 
 
     internal fun writeRemoteString(key: String, value: String) {
         val prefs = service?.getRemotePreferences(PREFS_GROUP)
-        if (prefs == null) return
+        if (prefs == null) {
+            // service 尚未连接：先入队，连接后由 onServiceStateChanged 补写
+            pendingStringWrites[key] = value
+            return
+        }
         runCatching {
             prefs.edit()?.putString(key, value)?.apply()
         }.onFailure {

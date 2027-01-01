@@ -170,6 +170,12 @@ object Settings {
     const val KEY_UI_SCALE = "ui_scale"
     const val KEY_SWITCH_HINT = "switch_hint"
 
+    // ═══════════════ 机型伪装 ═══════════════
+    /** 机型伪装总开关（默认关闭；仅作用于应用商店进程，重启商店生效） */
+    const val KEY_MODEL_SPOOF = "model_spoof"
+    /** 选中的机型档案（JSON 字符串，由模块主页写入，hook 侧解析） */
+    const val KEY_MODEL_PROFILE = "model_spoof_profile"
+
     // ═══════════════ 读取缓存 ═══════════════
     private const val CACHE_TTL_MS = 500L
 
@@ -255,6 +261,14 @@ object Settings {
         val raw = readFromTargetSp(key)
         raw?.toIntOrNull()?.let { return it }
         return defColor
+    }
+
+    fun getString(key: String, def: String = ""): String {
+        val remote = getRemotePrefs()
+        if (remote != null) {
+            return runCatching { remote.getString(key, def) }.getOrNull() ?: def
+        }
+        return readFromTargetSp(key) ?: def
     }
 
     fun floatingBarAlphaPercent(): Int =

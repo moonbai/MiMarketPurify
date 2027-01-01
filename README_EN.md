@@ -53,6 +53,7 @@
   - Optional label text display
   - Customizable: bar background color, selected background color, text/icon highlight color, corner radius, bottom margin
 - **Force enable Super Island download** (ignores server-side grayscale, independently toggleable)
+- **Device model spoof**: spoofs what GetApps sees as a Xiaomi / REDMI model (last two years of releases) or a custom model / codename inside the GetApps process only, to hit model-gated staged rollouts; the bundled list comes from `assets/device_profiles.json` (from [MobileModels](https://github.com/KHwang9883/MobileModels)); the fingerprint version part is built at runtime from the running OS
 - **Detail fixes**: Show non-genuine apps, unhide updates, etc.
 - **Tab injection**: Injects an "Update" entry into the native bottom bar that goes directly to the update page (independent of the floating bar, persists even when floating is off); pending update count displayed on the "Update" tab
 - **Tab deep cleanup**: Hidden tabs are not only hidden but also skip data loading, saving data and memory
@@ -98,7 +99,7 @@ The module's main page, sub-settings pages, About page, **Search page**, and the
 | Main · Discover | Randomly recommends 3 feature switches from different categories (auto-refreshes every 15s, toggleable) |
 | Main · Master Switch | Turns off all features when disabled |
 | Main · UI Settings | Ad purification (sub-page), bottom bar customization (sub-page), floating bar config (sub-page), "My" page cleanup (sub-page), other UI cleanup (sub-page) |
-| Main · Advanced | Super Island download, detail fixes, upgrade reminder dialog |
+| Main · Advanced | Super Island download, detail fixes, upgrade reminder dialog, Device Model Spoof (sub-page: switch + model filter / selection / custom) |
 | Main · Module | Hide launcher icon, random recommendations (toggle), debug mode |
 | Search · Results | 2-column grid cards with category color bars, click to navigate to settings page |
 | Search · Recommendations | Feature recommendation grid (rotational per category, up to 10 cards) |
@@ -139,7 +140,7 @@ Only disables the desktop launcher's `activity-alias` (`.LauncherAlias`). `MainA
 
 ## Technical Details
 
-- **Hook framework**: `libxposed` 101.0.0 + `ezXHelper`
+- **Hook framework**: `libxposed` 102.0.0 (`minApiVersion=102 / targetApiVersion=102`) + `ezXHelper`
 - **UI stack**: Module app and floating bar both use **Jetpack Compose + MiuiX** (`top.yukonga.miuix.kmp` 0.9.4, including `miuix-blur-android` frosted glass)
   - Compose BOM for unified versions; `material3` for `AlertDialog` / `TextButton` etc.
   - Floating capsule shape depends on `io.github.kyant0:shapes` (provides `Capsule`)

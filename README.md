@@ -53,6 +53,7 @@
   - 可选显示标签文字
   - 可自定义：底栏背景色、选中背景色、文字/图标高亮色、圆角大小、距底部高度
 - **强制启用下载超级岛**（无视服务端灰度，可单独开关）
+- **机型伪装**：仅把应用商店进程看到的机型伪装成近两年上市的小米 / REDMI 机型，或手动自定义型号 / 设备代号等字段，用于命中按机型下发的灰度；内置列表来自 `assets/device_profiles.json`（依据 [MobileModels](https://github.com/KHwang9883/MobileModels) 生成）；指纹的版本段运行时取当前系统版本动态拼装
 - **细节修正**：显示非正版 APP、被隐藏的更新等处理
 - **移花接木**：在原生底栏注入一枚「更新」入口并直达更新页（独立于悬浮底栏，关闭悬浮后该入口仍保留）；待更新数量显示在「更新」标签上
 - **标签页深层精简**：隐藏的 Tab 不仅不显示，还跳过其内容加载，节省流量和内存
@@ -98,7 +99,7 @@
 | 主页 · 功能推荐 | 随机推荐 3 个不同分类的功能开关（每 15 秒自动刷新，可关闭） |
 | 主页 · 总开关 | 关闭后所有功能均不生效 |
 | 主页 · 界面设置 | 广告净化（二级）、底栏自定义（二级）、悬浮底栏配置（二级）、「我的」页精简（二级）、其他界面精简（二级） |
-| 主页 · 高级功能 | 下载超级岛、细节修正、升级提醒弹窗 |
+| 主页 · 高级功能 | 下载超级岛、细节修正、升级提醒弹窗、机型伪装（二级页：开关 + 机型筛选 / 选择 / 自定义） |
 | 主页 · 模块功能 | 隐藏桌面图标、随机推荐（开关）、调试模式 |
 | 搜索页 · 搜索结果 | 2 列网格卡片，每张带分类色条，点击跳转对应设置页 |
 | 搜索页 · 功能推荐 | 按分类轮询推荐的功能网格（最多 10 个卡片） |
@@ -139,7 +140,7 @@
 
 ## 技术说明
 
-- **Hook 框架**：`libxposed` 101.0.0 + `ezXHelper`
+- **Hook 框架**：`libxposed` 102.0.0（`minApiVersion=102 / targetApiVersion=102`）+ `ezXHelper`
 - **UI 技术栈**：模块 App 与悬浮底栏均使用 **Jetpack Compose + MiuiX**（`top.yukonga.miuix.kmp` 0.9.4，含 `miuix-blur-android` 毛玻璃）
   - Compose BOM 统一版本；`material3` 提供 `AlertDialog` / `TextButton` 等基础组件
   - 悬浮胶囊形状依赖 `io.github.kyant0:shapes`（提供 `Capsule`）
@@ -174,6 +175,8 @@ app/src/main/java/com/mars/mimarketpurify/
 - [callng/NewFuckMarketAds](https://github.com/callng/NewFuckMarketAds) 提供原始代码
 - [lisrain/NewFuckMarketAds_Fork](https://github.com/lisrain/NewFuckMarketAds_Fork) 的稳定性增强与超级岛
 - [HowieHChen/XiaomiHelper](https://github.com/HowieHChen/XiaomiHelper) 的应用商店规则
+- [FlyRenxing/xiaomi-market-spoof](https://github.com/FlyRenxing/xiaomi-market-spoof)（Apache-2.0）的商店进程机型伪装实现
+- [KHwang9883/MobileModels](https://github.com/KHwang9883/MobileModels)（CC BY-NC-SA 4.0）的机型代号与型号代码数据
 - [AritxOnly/HyperModifier](https://github.com/AritxOnly/HyperModifier) 的应用商店悬浮底栏逻辑与 Compose + MiuiX 集成方案
 
 ## 免责声明
