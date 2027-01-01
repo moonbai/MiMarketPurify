@@ -237,20 +237,9 @@
     <string name="feat_model_spoof_summary">Spoofs the model inside GetApps only, to hit model-gated staged updates</string>
     <string name="sec_model_spoof">Device Model Spoof</string>
     <string name="model_profile_title">Spoofed Model</string>
-    <string name="model_profile_summary">Bundled Xiaomi / REDMI models of the last two years, or a custom one</string>
+    <string name="model_profile_summary">List comes from the bundled profiles (Xiaomi / REDMI models of the last two years)</string>
     <string name="model_profile_none">Not selected</string>
-    <string name="model_profile_empty">No bundled match; you can use a custom profile</string>
-    <string name="model_filter_hint">Filter models (name / model / codename), or choose custom</string>
-    <string name="model_profile_custom">Custom model…</string>
-    <string name="model_custom_title">Custom model fields</string>
-    <string name="model_custom_summary">Enter device identity fields manually; restart GetApps after saving</string>
-    <string name="model_custom_model">Model (Build.MODEL, required)</string>
-    <string name="model_custom_device">Device codename (Build.DEVICE, required)</string>
-    <string name="model_custom_product">Product (Build.PRODUCT, defaults to device codename)</string>
-    <string name="model_custom_label">Display name (optional)</string>
-    <string name="model_custom_brand">Brand (Build.BRAND, defaults to Xiaomi)</string>
-    <string name="model_custom_manufacturer">Manufacturer (Build.MANUFACTURER, defaults to Xiaomi)</string>
-    <string name="model_custom_required">Model and device codename are required</string>
-    <string name="model_custom_save">Save custom model</string>
+    <string name="model_profile_empty">No matching model</string>
+    <string name="model_filter_hint">Filter models (name / model / codename)</string>
     <string name="footer_model_spoof">Note: only affects the GetApps process, never the global device model. The fingerprint version part is built at runtime from the current OS version. Restart GetApps after enabling or switching; turn off and restart to recover if anything breaks.</string>
 </resources>
