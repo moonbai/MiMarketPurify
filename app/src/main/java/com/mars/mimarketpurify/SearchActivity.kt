@@ -25,7 +25,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.mars.mimarketpurify.MiuiX
 import com.mars.mimarketpurify.ui.ModuleTheme
+import com.mars.mimarketpurify.ui.components.BackArrow
+import com.mars.mimarketpurify.ui.components.settingsClickable
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.ui.res.stringResource
@@ -43,8 +46,6 @@ class SearchActivity : ComponentActivity() {
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(MiuiX.bg(dark)))
         WindowCompat.getInsetsController(window, window.decorView)
             ?.isAppearanceLightStatusBars = !dark
-        setupPredictiveBack { finish() }
-
         setContent {
             ModuleTheme {
                 SearchScreen(activity = this@SearchActivity)
@@ -142,10 +143,17 @@ private fun SearchTopBar(query: String, onQueryChange: (String) -> Unit, onBack:
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "‹", fontSize = 28.sp, color = colors.onSurface,
-            modifier = Modifier.clickable { onBack() }.padding(horizontal = 8.dp, vertical = 4.dp))
         Box(
-            modifier = Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp))
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(50))
+                .settingsClickable(onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            BackArrow(colors.onSurface, Modifier.size(20.dp))
+        }
+        Box(
+            modifier = Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(MiuiX.CORNER_CONTAINER.dp))
                 .background(colors.surfaceContainer).padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,
         ) {

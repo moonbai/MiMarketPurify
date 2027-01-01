@@ -18,6 +18,7 @@
     <string name="ui_master">总开关</string>
     <string name="ui_master_summary">关闭后所有功能均不生效</string>
     <string name="ui_recommend">推荐功能</string>
+    <string name="ui_recommend_refresh">换一批</string>
     <string name="ui_interface_settings">界面设置</string>
     <string name="ui_advanced">高级功能</string>
     <string name="ui_module">模块功能</string>
@@ -237,9 +238,20 @@
     <string name="feat_model_spoof_summary">仅改应用商店进程的机型身份，命中按机型下发的灰度更新</string>
     <string name="sec_model_spoof">机型伪装</string>
     <string name="model_profile_title">伪装机型</string>
-    <string name="model_profile_summary">列表来自内置机型档案（近两年上市的小米 / REDMI 机型）</string>
+    <string name="model_profile_summary">内置近两年上市的小米 / REDMI 机型，或选择自定义</string>
     <string name="model_profile_none">未选择</string>
-    <string name="model_profile_empty">无匹配机型</string>
-    <string name="model_filter_hint">筛选机型（名称 / 型号 / 代号）</string>
+    <string name="model_profile_empty">无匹配内置机型，可选自定义</string>
+    <string name="model_filter_hint">筛选机型（名称 / 型号 / 代号），或选自定义</string>
+    <string name="model_profile_custom">自定义机型…</string>
+    <string name="model_custom_title">自定义机型参数</string>
+    <string name="model_custom_summary">手动填写设备身份字段；保存后需重启应用商店生效</string>
+    <string name="model_custom_model">型号（Build.MODEL，必填）</string>
+    <string name="model_custom_device">设备代号（Build.DEVICE，必填）</string>
+    <string name="model_custom_product">产品名（Build.PRODUCT，留空同设备代号）</string>
+    <string name="model_custom_label">显示名称（可选）</string>
+    <string name="model_custom_brand">品牌（Build.BRAND，默认 Xiaomi）</string>
+    <string name="model_custom_manufacturer">制造商（Build.MANUFACTURER，默认 Xiaomi）</string>
+    <string name="model_custom_required">型号与设备代号为必填项</string>
+    <string name="model_custom_save">保存自定义机型</string>
     <string name="footer_model_spoof">说明：仅作用于应用商店进程，不改系统全局机型；指纹的版本段运行时取当前系统版本动态拼装。开启或切换机型后需重启商店生效；若引起异常可关闭开关并重启商店恢复。</string>
 </resources>

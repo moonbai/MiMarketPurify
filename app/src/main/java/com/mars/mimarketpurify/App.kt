@@ -1,7 +1,6 @@
 package com.mars.mimarketpurify
 
 import android.app.Application
-import android.content.Context
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import java.util.concurrent.CopyOnWriteArraySet
@@ -46,15 +45,9 @@ class App : Application(), XposedServiceHelper.OnServiceListener {
     override fun onCreate() {
         super.onCreate()
         XposedServiceHelper.registerListener(this)
-        // 运行时按用户偏好动态设置 App 级「预测性返回」开关（Android 14+）；
-        // 低于 API 34 由 manifest 的 enableOnBackInvokedCallback="true" 兜底。
-        // 参考附件 AppMarket 项目：仅 manifest 静态开启无法随开关切换，
-        // 需用 ApplicationInfo.setEnableOnBackInvokedCallback 反射控制。
-        setPredictiveBackEnabled(
-            this,
-            getSharedPreferences(Settings.PREFS_GROUP, Context.MODE_PRIVATE)
-                .getBoolean(Settings.KEY_PREDICTIVE_BACK, true),
-        )
+        // 预测性返回由 manifest 的 enableOnBackInvokedCallback="true" 静态开启，
+        // 页面返回交由系统原生跨 Activity 预测动画（ModuleTheme 按开关控制消费回调），
+        // MiuiX 弹窗交给 OnBackInvokedOverlayInput，无需反射 ApplicationInfo / Window。
     }
 
     override fun onServiceBind(service: XposedService) {

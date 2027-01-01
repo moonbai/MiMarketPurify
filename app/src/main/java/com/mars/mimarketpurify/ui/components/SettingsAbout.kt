@@ -62,7 +62,6 @@ import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.popup.WindowDropdownPopup
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.mars.mimarketpurify.ui.LocalSnackbarHost
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -115,8 +114,6 @@ fun AboutContent(activity: ComponentActivity, onBack: () -> Unit, floatingBarIns
     val colors = MiuixTheme.colorScheme
     var updateInfo by remember { mutableStateOf<UpdateCheckResult.Available?>(null) }
     val scrollState = rememberScrollState()
-
-    BackHandler(onBack = onBack)
 
     val doCheckUpdate: () -> Unit = {
         Thread {

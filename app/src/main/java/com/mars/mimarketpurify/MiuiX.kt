@@ -2,11 +2,7 @@ package com.mars.mimarketpurify
 
 import android.app.UiModeManager
 import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
-import android.os.Build
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
 import androidx.activity.ComponentActivity
 import top.yukonga.miuix.kmp.theme.darkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme
@@ -103,6 +99,10 @@ object MiuiX {
     /** 最小触摸目标，遵循 Material 48dp 建议 */
     const val TOUCH_MIN = 48
 
+    // ═══════════════ 圆角层级（dp）：容器 20 / 行内卡片 12，避免多档混用 ═══════════════
+    const val CORNER_CONTAINER = 20
+    const val CORNER_INNER = 12
+
     const val LINE_SPACING = 1.45f
 
     const val REPO_URL = "https://github.com/moonbai/MiMarketPurify"
@@ -184,69 +184,17 @@ fun Context.uiScaleValue(): Float {
 }
 
 /**
- * 预测性返回（Predictive Back，Android 13+）：为本插件自身 Activity 注册
- * [OnBackInvokedCallback]，使系统返回手势带预测动画并正确回调 [onBack]。
+ * 预测性返回开关（Android 13+）：由 manifest 的 `android:enableOnBackInvokedCallback="true"`
+ * 静态开启系统能力；[com.mars.mimarketpurify.ui.ModuleTheme] 按本开关决定是否注册
+ * Activity 层消费型返回回调：
+ *  - 开启（默认）：不消费页面返回，交由系统原生跨 Activity 预测动画预览下层页面；
+ *  - 关闭：注册无进度消费回调直接 finish（瞬时返回）。
+ * MiuiX 弹窗由 [androidx.navigationevent.OnBackInvokedOverlayInput] 优先消费。
  *
- * 全局能力由 manifest 的 `android:enableOnBackInvokedCallback="true"` 开启；
- * 此函数按 [Settings.KEY_PREDICTIVE_BACK]（默认开启）决定是否注册——
- * 关闭则不注册，回退到系统默认返回处理。低于 API 33 直接忽略（无预测返回 API）。
+ * 不再反射 `Window.setEnableOnBackInvokedCallback` / `ApplicationInfo.setEnableOnBackInvokedCallback`：
+ * 这两个方法在 compileSdk 37 的框架 API 中已不存在，反射恒抛 NoSuchMethodException 并被静默吞掉；
+ * 同时 Activity 层的无进度 OnBackInvokedCallback 会抑制系统预测动画，导致滑动时无预览。
  */
-fun ComponentActivity.setupPredictiveBack(onBack: () -> Unit) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    val dispatcher = onBackInvokedDispatcher ?: return
-    val enabled = getSharedPreferences(Settings.PREFS_GROUP, Context.MODE_PRIVATE)
+fun Context.isPredictiveBackEnabled(): Boolean =
+    getSharedPreferences(Settings.PREFS_GROUP, Context.MODE_PRIVATE)
         .getBoolean(Settings.KEY_PREDICTIVE_BACK, true)
-    // 直接在 Activity 自身 Window 上同步预测性返回总闸，确保各 Android 版本（含 Android 17）
-    // 都能稳定开启/关闭预测手势。仅依赖 setPredictiveBackEnabled 反射 ApplicationInfo 在
-    // 新版系统上无法命中框架实际读取的闸口，会导致完全无预测动画。
-    setPredictiveBackGate(enabled)
-    if (enabled) {
-        dispatcher.registerOnBackInvokedCallback(
-            OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-            OnBackInvokedCallback { onBack() },
-        )
-    }
-}
-
-/**
- * 在当前 Activity 的 [android.view.Window] 上显式开启/关闭预测性返回总闸。
- *
- * 系统是否在返回手势中派发预测动画，取决于 Activity 自身 Window 的
- * `enableOnBackInvokedCallback` 闸口；而 [setPredictiveBackEnabled] 通过反射
- * [android.content.pm.ApplicationInfo] 设置的值在不同 Android 版本 / ROM 下
- * 未必能命中框架实际读取的那一份（尤其 Android 17 等较新系统上 manifest 属性已不足以
- * 开启）。这里直接作用于 Window，保证「预测性返回」开关值稳定落到当前 Activity。
- */
-fun ComponentActivity.setPredictiveBackGate(enabled: Boolean) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    runCatching {
-        android.view.Window::class.java
-            .getDeclaredMethod("setEnableOnBackInvokedCallback", Boolean::class.javaPrimitiveType)
-            .apply { isAccessible = true }
-            .invoke(window, enabled)
-    }
-}
-
-/**
- * 动态控制 **App 级**预测性返回开关（Android 14 / API 34 及以上）。
- *
- * 仅 `manifest` 的 `android:enableOnBackInvokedCallback="true"` 是**静态**默认开启，
- * 无法随用户「预测性返回」开关动态切换。Android 14 起系统改用
- * [ApplicationInfo.setEnableOnBackInvokedCallback] 这一 App 级开关来门控系统预测手势，
- * 因此这里在运行时按用户偏好反射设置它，使「预测性返回」开关真正生效
- * （参考附件 AppMarket 项目的 `MarketApplication` / `PredictiveBack.android` 实现）。
- *
- * 低于 API 34 由 manifest 属性兜底，无需处理；反射用 [runCatching] 包裹，
- * 方法不可达时静默忽略，不影响其它逻辑。
- */
-fun setPredictiveBackEnabled(context: Context, enabled: Boolean) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
-    runCatching {
-        val method = ApplicationInfo::class.java.getDeclaredMethod(
-            "setEnableOnBackInvokedCallback",
-            Boolean::class.javaPrimitiveType,
-        )
-        method.isAccessible = true
-        method.invoke(context.applicationInfo, enabled)
-    }
-}

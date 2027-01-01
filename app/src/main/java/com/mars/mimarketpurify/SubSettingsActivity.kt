@@ -16,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,7 +55,6 @@ class SubSettingsActivity : SettingsBaseActivity() {
         val titleRes = FeatureRegistry.pageTitleRes[page]
         val title = if (titleRes != null) getString(titleRes) else page
         applyWindowTheme()
-        setupPredictiveBack { finish() }
         setContent {
             ModuleTheme {
                 val tick by refreshSignal
@@ -99,7 +97,7 @@ private fun HighlightSwitch(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF1976D2).copy(alpha = alpha.value))
+            .background(MiuixTheme.colorScheme.primary.copy(alpha = alpha.value))
     ) {
         PrefSwitch(
             activity = activity,
@@ -341,7 +339,6 @@ private fun ThemeScreen(activity: SubSettingsActivity) {
                 enabled = true,
                 onChanged = { on ->
                     activity.writeLocalBool(Settings.KEY_PREDICTIVE_BACK, on)
-                    setPredictiveBackEnabled(activity, on)
                     activity.recreate()
                 },
             )

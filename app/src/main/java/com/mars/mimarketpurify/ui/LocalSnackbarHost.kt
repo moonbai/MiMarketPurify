@@ -19,7 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.mars.mimarketpurify.Settings
 import com.mars.mimarketpurify.useDarkTheme
+import com.mars.mimarketpurify.util.FloatingTabBarDefaults
 
 /**
  * 跨组件触发 Snackbar 的 [androidx.compose.runtime.CompositionLocal]。
@@ -41,12 +43,20 @@ val LocalSnackbarHost = compositionLocalOf<SnackbarHostState?> { null }
  *
  * Snackbar 外观：圆角 16dp + 半透明 surfaceContainerHigh + 水平内边距 16dp，
  * 替代默认纯黑背景，视觉更柔和、与 MiuiX 风格统一。
+ *
+ * 底部偏移需让出模块常驻悬浮切换栏（[FloatingTabBarDefaults.Height] + 用户设置的下边距），
+ * 否则切换开关后弹出的「重启商店」提示会压在底栏上、遮住导航按钮。
  */
 @Composable
 fun ProvideSnackbarHost(content: @Composable () -> Unit) {
     val hostState = remember { SnackbarHostState() }
     val dark = LocalContext.current.useDarkTheme()
     val colors = if (dark) darkColorScheme() else lightColorScheme()
+    val bottomInset = if (Settings.isPluginBarEnabled()) {
+        FloatingTabBarDefaults.Height + Settings.floatingBarBottomMarginDp().dp + 8.dp
+    } else {
+        8.dp
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalSnackbarHost provides hostState) {
@@ -58,7 +68,7 @@ fun ProvideSnackbarHost(content: @Composable () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = bottomInset),
                 snackbar = { snackbarData ->
                     Snackbar(
                         snackbarData = snackbarData,

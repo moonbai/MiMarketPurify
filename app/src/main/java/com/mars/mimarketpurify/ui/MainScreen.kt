@@ -5,9 +5,7 @@ import android.content.Context
 import android.provider.Settings
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,14 +40,19 @@ import com.mars.mimarketpurify.ui.components.SettingsSection
 import com.mars.mimarketpurify.ui.components.SettingItem
 import com.mars.mimarketpurify.ui.components.SwitchRow
 import com.mars.mimarketpurify.ui.components.AboutGlassCard
+import com.mars.mimarketpurify.ui.components.settingsClickable
 import com.mars.mimarketpurify.R
 import com.mars.mimarketpurify.util.MarketRestarter
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import io.github.libxposed.service.XposedService
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.basic.ArrowRight
+import top.yukonga.miuix.kmp.icon.basic.ArrowUpDown
+import top.yukonga.miuix.kmp.icon.basic.Search
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import kotlinx.coroutines.delay
 
 private fun restartMarket(context: Context) {
     MarketRestarter.restart(context)
@@ -76,12 +78,8 @@ fun MainScreen(
     }
     val showRecommendations = masterOn.value && recommendEnabled
 
+    // 进入页面时随机一次；取消 15 秒自动轮换，避免阅读 / 滚动时列表突然重排
     var recommendSeed by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(showRecommendations) {
-        if (showRecommendations) {
-            while (true) { delay(15_000L); recommendSeed = System.currentTimeMillis() }
-        }
-    }
     val recommendations = remember(recommendSeed) {
         FeatureRegistry.recommend(count = 3, seed = recommendSeed)
     }
@@ -126,7 +124,37 @@ fun MainScreen(
 
             if (showRecommendations) {
                 Spacer(Modifier.height(12.dp))
-                SettingsSection(topLabel = stringResource(R.string.ui_recommend)) {
+                SettingsSection {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ui_recommend),
+                            color = colors.onSurfaceVariantSummary,
+                            style = MiuixTheme.textStyles.footnote1,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Row(
+                            modifier = Modifier
+                                .settingsClickable { recommendSeed = System.currentTimeMillis() }
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = MiuixIcons.Basic.ArrowUpDown,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.ui_recommend_refresh),
+                                fontSize = 12.sp,
+                                color = colors.primary,
+                            )
+                        }
+                    }
                     for (feature in recommendations) {
                         SettingItem(
                             headlineText = stringResource(feature.titleRes),
@@ -232,23 +260,31 @@ private fun BlurHeader(
                     color = colors.onSurfaceVariantSummary, modifier = Modifier.padding(top = 2.dp))
             }
             if (showAboutButton) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(colors.primary.copy(alpha = 0.12f))
-                        .clickable { onOpenAbout() }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .settingsClickable { onOpenAbout() }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = stringResource(R.string.ui_about), fontSize = 13.sp, color = colors.primary)
+                    Spacer(Modifier.width(3.dp))
+                    Icon(
+                        imageVector = MiuixIcons.Basic.ArrowRight,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(14.dp),
+                    )
                 }
                 Spacer(Modifier.width(8.dp))
             }
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(50))
                     .background(colors.primary.copy(alpha = 0.12f))
-                    .clickable { onRestartMarket() }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .settingsClickable { onRestartMarket() }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 Text(text = stringResource(R.string.ui_restart_market), fontSize = 13.sp, color = colors.primary)
             }
@@ -259,11 +295,16 @@ private fun BlurHeader(
 @Composable
 private fun MiuiXSearchBar(onClick: () -> Unit) {
     val colors = MiuixTheme.colorScheme
-    Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-        .background(colors.surfaceContainer).clickable { onClick() }
+    Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(MiuiX.CORNER_CONTAINER.dp))
+        .background(colors.surfaceContainer).settingsClickable { onClick() }
         .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(text = "🔍", fontSize = 16.sp, color = colors.onSurfaceVariantSummary)
+        Icon(
+            imageVector = MiuixIcons.Basic.Search,
+            contentDescription = null,
+            tint = colors.onSurfaceVariantSummary,
+            modifier = Modifier.size(20.dp),
+        )
         Spacer(Modifier.width(10.dp))
         Text(text = stringResource(R.string.ui_search_hint), style = MiuixTheme.textStyles.body1, color = colors.onSurfaceVariantSummary)
     }
@@ -286,7 +327,7 @@ private fun StatusCard(service: XposedService?, night: Boolean) {
         bgColor = Color(MiuiX.STATE_ACTIVE_SOFT)
     }
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(MiuiX.CORNER_CONTAINER.dp),
         color = bgColor,
     ) {
         Column(

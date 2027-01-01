@@ -1,6 +1,9 @@
 {
   "version": 1,
   "source": "KHwang9883/MobileModels brands/xiaomi_cn.md (CC BY-NC-SA 4.0)",
+  "source_url": "https://raw.githubusercontent.com/KHwang9883/MobileModels/master/brands/xiaomi_cn.md",
+  "license": "CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/) — 非商业使用，改编须以相同许可共享",
+  "modifications": "已修改：仅保留 2025 年起上市的小米 / REDMI 中国大陆机型，跳过平板等非手机章节，并精简为机型恒量字段（不含原始描述、年份与备注）",
   "note": "只存机型恒量；release / build id / incremental 运行时动态引用当前系统并拼装 fingerprint",
   "profiles": [
     {

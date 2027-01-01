@@ -252,7 +252,7 @@ private fun RemoteImage(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (ratio != null) Modifier.aspectRatio(ratio) else Modifier.height(160.dp))
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
             .background(colors.dividerLine.copy(alpha = 0.35f))
             .then(modifier),
         contentAlignment = Alignment.Center,

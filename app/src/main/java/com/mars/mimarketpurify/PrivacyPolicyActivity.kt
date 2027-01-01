@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import com.mars.mimarketpurify.ui.ModuleTheme
+import com.mars.mimarketpurify.ui.components.BackArrow
+import com.mars.mimarketpurify.ui.components.settingsClickable
 import com.mars.mimarketpurify.useDarkTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.ui.res.stringResource
@@ -41,8 +43,6 @@ class PrivacyPolicyActivity : ComponentActivity() {
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(MiuiX.bg(dark)))
         WindowCompat.getInsetsController(window, window.decorView)
             ?.isAppearanceLightStatusBars = !dark
-        setupPredictiveBack { finish() }
-
         // 跟随系统语言加载对应语种的隐私政策正文
         val isEnglish = resources.configuration.locales[0].language == "en"
 
@@ -71,15 +71,15 @@ private fun PrivacyPolicyScreen(dark: Boolean, isEnglish: Boolean, onBack: () ->
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "‹",
-                fontSize = 28.sp,
-                color = colors.onSurface,
+            Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onBack() }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(50))
+                    .settingsClickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                BackArrow(colors.onSurface, Modifier.size(20.dp))
+            }
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.privacy_title),

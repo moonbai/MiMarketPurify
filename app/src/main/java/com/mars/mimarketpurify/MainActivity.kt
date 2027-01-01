@@ -78,9 +78,6 @@ class MainActivity : SettingsBaseActivity() {
         super.onCreate(savedInstanceState)
         EntryGuardReceiver.ensureEntryEnabled(this)
         applyWindowTheme()
-        // 与子页 setupPredictiveBack 一致：显式打开当前 Window 的预测性返回总闸，
-        // 否则在 Android 17 等较新系统上 Compose BackHandler 也完全无预测动画。
-        setPredictiveBackGate(readLocalBoolDirect(Settings.KEY_PREDICTIVE_BACK, true))
 
         setContent {
             ModuleTheme {
@@ -90,13 +87,9 @@ class MainActivity : SettingsBaseActivity() {
                 // 插件悬浮底栏独立开关（需求4）：关闭后主页/关于底部切换栏隐藏，仅保留主页。
                 val pluginBarOn = Settings.isPluginBarEnabled()
                 LaunchedEffect(tick) { if (!pluginBarOn) tab = 0 }
-                // 预测性返回统一由 Compose BackHandler 接管：
-                //  - 关于标签：回到主页标签（tab = 0）；
-                //  - 主页标签：关闭 Activity。
-                // 不再依赖 setupPredictiveBack 的全局 finish 回调，避免与 AboutContent 内
-                // 的 BackHandler 形成双回调竞争，保证返回手势的预测动画与返回逻辑一致。
+                // 仅「关于」标签在页内消费返回回到主页标签；主页标签不注册消费回调，
+                // 让系统原生预测返回动画接管（返回桌面），统一策略见 ModuleTheme。
                 BackHandler(enabled = tab != 0) { tab = 0 }
-                BackHandler(enabled = tab == 0) { finish() }
                 Box(modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.background)) {
                     when (tab) {
                         0 -> MainScreen(

@@ -22,15 +22,14 @@ import com.mars.mimarketpurify.util.MarketRestarter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.asImageBitmap
@@ -68,10 +68,12 @@ import top.yukonga.miuix.kmp.basic.ColorPicker
 import top.yukonga.miuix.kmp.basic.DropdownDefaults
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import top.yukonga.miuix.kmp.popup.WindowDropdownPopup
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.mars.mimarketpurify.ui.LocalSnackbarHost
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -92,6 +94,45 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 
+// ==================== 公共点击反馈与尾箭头 ====================
+
+/** 统一的设置行点击反馈：带涟漪，禁用时不响应 */
+@Composable
+fun Modifier.settingsClickable(
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    return this.clickable(
+        interactionSource = interactionSource,
+        indication = ripple(bounded = true),
+        enabled = enabled,
+        onClick = onClick,
+    )
+}
+
+/** 导航入口尾箭头：复用 MiuiX 自带 Basic.ArrowRight 矢量图标 */
+@Composable
+private fun TrailingChevron(tint: Color) {
+    Icon(
+        imageVector = MiuixIcons.Basic.ArrowRight,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(18.dp),
+    )
+}
+
+/** 返回箭头：MiuiX 图标集不含左箭头，复用 ArrowRight 水平翻转 */
+@Composable
+fun BackArrow(tint: Color, modifier: Modifier = Modifier) {
+    Icon(
+        imageVector = MiuixIcons.Basic.ArrowRight,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier.graphicsLayer(scaleX = -1f),
+    )
+}
+
 // ==================== SettingItem ====================
 
 @Composable
@@ -104,27 +145,31 @@ fun SettingItem(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = MiuixTheme.colorScheme
-    val itemModifier = if (enabled && onClick != null) modifier.clickable(onClick = onClick) else modifier
+    val itemModifier = if (enabled && onClick != null) modifier.settingsClickable(onClick = onClick) else modifier
     Row(
-        modifier = itemModifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+        modifier = itemModifier.fillMaxWidth().padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 text = headlineText,
                 style = MiuixTheme.textStyles.body1,
-                color = colors.onSurface,
+                color = if (enabled) colors.onSurface else colors.outline,
             )
             if (supportingText.isNotEmpty()) {
                 Text(
                     text = supportingText,
-                    color = colors.onSurfaceVariantSummary,
+                    color = if (enabled) colors.onSurfaceVariantSummary else colors.outline,
                     style = MiuixTheme.textStyles.footnote1,
                     modifier = Modifier.padding(top = 3.dp),
                 )
             }
         }
-        trailingContent?.invoke()
+        if (trailingContent != null) {
+            trailingContent()
+        } else if (onClick != null) {
+            TrailingChevron(if (enabled) colors.outline else colors.outline.copy(alpha = 0.5f))
+        }
     }
 }
 
@@ -136,19 +181,18 @@ fun SettingsSection(
     topLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sectionShape = MaterialTheme.shapes.large.copy(CornerSize(24.dp))
     val container = MiuixTheme.colorScheme.surfaceContainer
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         topLabel?.let {
             Text(
                 text = it,
-                color = MiuixTheme.colorScheme.primary,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 style = MiuixTheme.textStyles.footnote1,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
             )
         }
         Surface(
-            shape = sectionShape,
+            shape = RoundedCornerShape(MiuiX.CORNER_CONTAINER.dp),
             color = container,
         ) { Column(modifier = Modifier.fillMaxWidth(), content = content) }
     }
@@ -161,7 +205,7 @@ fun GroupCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(MiuiX.CORNER_CONTAINER.dp))
             .background(MiuixTheme.colorScheme.surface)
             .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
     ) { content() }
@@ -206,7 +250,6 @@ fun Footer(text: String) {
 
 @Composable
 fun SubTopBar(title: String, onBack: () -> Unit, showBack: Boolean = true) {
-    val context = LocalContext.current
     val colors = MiuixTheme.colorScheme
     Column {
         Row(
@@ -221,15 +264,10 @@ fun SubTopBar(title: String, onBack: () -> Unit, showBack: Boolean = true) {
                     modifier = Modifier
                         .size(40.dp)
                         .clip(RoundedCornerShape(50))
-                        .clickable { onBack() },
+                        .settingsClickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = "‹",
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSurface,
-                    )
+                    BackArrow(colors.onSurface, Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(8.dp))
             }
@@ -238,20 +276,6 @@ fun SubTopBar(title: String, onBack: () -> Unit, showBack: Boolean = true) {
                 style = MiuixTheme.textStyles.title3,
                 color = colors.onSurface,
             )
-            Spacer(Modifier.weight(1f))
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(colors.primary.copy(alpha = 0.12f))
-                    .clickable { MarketRestarter.restart(context) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.btn_restart),
-                    fontSize = 13.sp,
-                    color = colors.primary,
-                )
-            }
         }
         HorizontalDivider(color = colors.dividerLine, thickness = 1.dp)
     }
@@ -304,9 +328,9 @@ fun SwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { toggle(!isChecked) }
-            .padding(horizontal = 20.dp, vertical = MiuiX.ROW_PAD_V.dp),
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+            .settingsClickable(enabled = enabled) { toggle(!isChecked) }
+            .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
@@ -327,10 +351,10 @@ fun SwitchRow(
             onCheckedChange = { toggle(it) },
             enabled = enabled,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
+                checkedThumbColor = colors.surface,
                 checkedTrackColor = colors.primary,
-                uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = Color(MiuiX.SWITCH_TRACK_OFF),
+                uncheckedThumbColor = colors.surface,
+                uncheckedTrackColor = colors.outline.copy(alpha = 0.45f),
             ),
         )
     }
@@ -350,8 +374,8 @@ fun CheckboxRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+            .settingsClickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -396,9 +420,9 @@ fun NavRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = MiuiX.ROW_PAD_V.dp),
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+            .settingsClickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
@@ -416,7 +440,7 @@ fun NavRow(
         }
         Text(text = value, style = MiuixTheme.textStyles.footnote1, color = colors.onSurfaceVariantSummary)
         Spacer(Modifier.width(6.dp))
-        Text(text = "›", fontSize = 20.sp, color = colors.outline, modifier = Modifier.size(20.dp, 20.dp))
+        TrailingChevron(if (enabled) colors.outline else colors.outline.copy(alpha = 0.5f))
     }
 }
 
@@ -438,9 +462,9 @@ fun DropdownPreference(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { expanded = true }
-            .padding(horizontal = 20.dp, vertical = MiuiX.ROW_PAD_V.dp),
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+            .settingsClickable(enabled = enabled) { expanded = true }
+            .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
@@ -467,7 +491,7 @@ fun DropdownPreference(
                 modifier = Modifier.padding(end = 6.dp),
             )
         }
-        Text(text = "›", fontSize = 20.sp, color = colors.outline, modifier = Modifier.size(20.dp, 20.dp))
+        TrailingChevron(if (enabled) colors.outline else colors.outline.copy(alpha = 0.5f))
     }
     if (entries.isNotEmpty()) {
         WindowDropdownPopup(
@@ -608,7 +632,7 @@ fun PrefSlider(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
             .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -687,8 +711,8 @@ fun PrefColorRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { open = true }
+            .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+            .settingsClickable { open = true }
             .padding(horizontal = MiuiX.ROW_PAD_H.dp, vertical = MiuiX.ROW_PAD_V.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -743,7 +767,38 @@ fun PrefColorRow(
     }
 }
 
-// ==================== 偏好绑定：机型伪装档案（数据来自 assets/device_profiles.json） ====================
+// ==================== 偏好绑定：机型伪装档案（内置档案来自 assets/device_profiles.json，另支持自定义） ====================
+
+private fun isCustomProfile(profile: DeviceProfile?): Boolean =
+    profile?.id?.startsWith("custom_") == true
+
+@Composable
+private fun ProfileInputField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(
+            text = label,
+            style = MiuixTheme.textStyles.footnote1,
+            color = colors.onSurfaceVariantSummary,
+        )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = TextStyle(color = colors.onSurface, fontSize = 14.sp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+                .background(colors.surface)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+        )
+    }
+}
 
 @Composable
 fun PrefModelProfile(
@@ -754,7 +809,17 @@ fun PrefModelProfile(
     val selected = remember(tick) {
         DeviceProfile.fromJson(activity.readLocalString(Settings.KEY_MODEL_PROFILE, ""))
     }
+    val customSelected = isCustomProfile(selected)
     var query by remember { mutableStateOf("") }
+    var showCustom by remember { mutableStateOf(customSelected) }
+    var model by remember { mutableStateOf(if (customSelected) selected!!.model else "") }
+    var device by remember { mutableStateOf(if (customSelected) selected!!.device else "") }
+    var product by remember { mutableStateOf(if (customSelected) selected!!.product else "") }
+    var label by remember { mutableStateOf(if (customSelected) selected!!.label else "") }
+    var brand by remember { mutableStateOf(if (customSelected) selected!!.brand else "Xiaomi") }
+    var manufacturer by remember {
+        mutableStateOf(if (customSelected) selected!!.manufacturer else "Xiaomi")
+    }
     val colors = MiuixTheme.colorScheme
     val candidates = remember(query, profiles) {
         val keyword = query.trim().lowercase()
@@ -765,15 +830,28 @@ fun PrefModelProfile(
         }
         matched.take(40)
     }
-    val items = candidates.map { p ->
-        DropdownItem(
-            text = "${p.label}（${p.model}）",
-            selected = p.id == selected?.id,
-            onClick = {
-                activity.writeRemoteString(Settings.KEY_MODEL_PROFILE, p.toJson().toString())
-                activity.refreshSignal.value++
-            },
+    // 自定义项始终置顶：即使搜索无命中或内置档案缺少目标机型，也能手动填写
+    val items = buildList {
+        add(
+            DropdownItem(
+                text = stringResource(R.string.model_profile_custom),
+                selected = customSelected,
+                onClick = { showCustom = true },
+            ),
         )
+        candidates.forEach { p ->
+            add(
+                DropdownItem(
+                    text = "${p.label}（${p.model}）",
+                    selected = p.id == selected?.id,
+                    onClick = {
+                        showCustom = false
+                        activity.writeRemoteString(Settings.KEY_MODEL_PROFILE, p.toJson().toString())
+                        activity.refreshSignal.value++
+                    },
+                ),
+            )
+        }
     }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = MiuiX.ROW_PAD_H.dp)) {
         BasicTextField(
@@ -786,7 +864,7 @@ fun PrefModelProfile(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
@@ -806,9 +884,98 @@ fun PrefModelProfile(
         title = stringResource(R.string.model_profile_title),
         summary = if (candidates.isEmpty()) stringResource(R.string.model_profile_empty)
         else stringResource(R.string.model_profile_summary),
-        valueText = selected?.let { "${it.label}（${it.model}）" } ?: stringResource(R.string.model_profile_none),
-        enabled = items.isNotEmpty(),
-        entries = if (items.isEmpty()) emptyList() else listOf(DropdownEntry(items = items)),
+        valueText = selected?.let { "${it.label}（${it.model}）" }
+            ?: stringResource(R.string.model_profile_none),
+        enabled = true,
+        entries = listOf(DropdownEntry(items = items)),
     )
+    if (showCustom) {
+        Spacer(Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(MiuiX.CORNER_INNER.dp))
+                .background(colors.surfaceContainer)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.model_custom_title),
+                style = MiuixTheme.textStyles.body1,
+                color = colors.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.model_custom_summary),
+                style = MiuixTheme.textStyles.footnote1,
+                color = colors.onSurfaceVariantSummary,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_model),
+                value = model,
+                onValueChange = { model = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_device),
+                value = device,
+                onValueChange = { device = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_product),
+                value = product,
+                onValueChange = { product = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_label),
+                value = label,
+                onValueChange = { label = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_brand),
+                value = brand,
+                onValueChange = { brand = it },
+            )
+            ProfileInputField(
+                label = stringResource(R.string.model_custom_manufacturer),
+                value = manufacturer,
+                onValueChange = { manufacturer = it },
+            )
+            if (model.isBlank() || device.isBlank()) {
+                Text(
+                    text = stringResource(R.string.model_custom_required),
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = colors.onSurfaceVariantSummary,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(
+                    enabled = model.isNotBlank() && device.isNotBlank(),
+                    onClick = {
+                        val m = model.trim()
+                        val d = device.trim()
+                        val b = brand.trim().ifBlank { "Xiaomi" }
+                        val custom = DeviceProfile(
+                            id = "custom_${m.lowercase()}_${d.lowercase()}",
+                            label = label.trim().ifBlank { m },
+                            marketname = label.trim().ifBlank { m },
+                            brand = b,
+                            manufacturer = manufacturer.trim().ifBlank { b },
+                            model = m,
+                            device = d,
+                            product = product.trim().ifBlank { d },
+                        )
+                        activity.writeRemoteString(Settings.KEY_MODEL_PROFILE, custom.toJson().toString())
+                        activity.refreshSignal.value++
+                    },
+                ) {
+                    Text(stringResource(R.string.model_custom_save), color = colors.primary)
+                }
+            }
+        }
+    }
 }
 
